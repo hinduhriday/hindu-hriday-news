@@ -49,4 +49,100 @@ footer{background:#171717;color:#fff;padding:26px 0;margin-top:25px}footer p{col
 <section class="panel"><div class="heading"><h2>संपर्क</h2></div><div class="info"><b>Email</b><small>hinduhhridaynews@gmail.com</small></div><div class="info"><b>WhatsApp</b><small>8767833880</small></div><div class="info"><b>सोशल मीडिया</b><small>Facebook और YouTube लिंक सत्यापित करके जोड़ें</small></div></section>
 </aside></div></main>
 <footer><div class="wrap foot"><div><h2>हिंदू हृदय न्यूज़</h2><p>धर्मनगरी से देश तक — जन की बात, जनहित की खबर, सनातन मूल्यों के साथ।</p><p>संपादक: एस. पी. उपाध्याय “अर्जुन पंडित”</p></div><div><b>महत्वपूर्ण जानकारी</b><p>हमारे बारे में | संपर्क | गोपनीयता नीति | शिकायत निवारण</p><p>© हिंदू हृदय न्यूज़</p></div></div></footer>
-</body></html>
+<script>
+(async function () {
+  const box = document.querySelector("#haridwar .cards");
+  if (!box) return;
+
+  box.textContent = "समाचार लोड हो रहे हैं...";
+
+  try {
+    const url = "https://api.github.com/repos/hinduhriday/hindu-hriday-news/contents/content/posts";
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("News unavailable");
+
+    const files = await response.json();
+    const posts = await Promise.all(
+      files.filter(f => f.name.endsWith(".md")).map(async f => {
+        const r = await fetch(f.download_url);
+        const t = await r.text();
+        const m = t.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
+        if (!m) return null;
+
+        const meta = m[1];
+        const body = m[2].trim();
+        const get = k => {
+          const line = meta.split(/\r?\n/).find(x => x.startsWith(k + ":"));
+          return line ? line.slice(k.length + 1).trim().replace(/^["']|["']$/g, "") : "";
+        };
+
+        let description = get("description");
+        const d = meta.match(/^description:\s*>-?\s*\n((?:[ \t].*(?:\n|$))*)/m);
+        if (d) description = d[1].split(/\r?\n/).map(x => x.trim()).filter(Boolean).join(" ");
+
+        return {
+          title: get("title"),
+          date: get("date"),
+          category: get("category"),
+          image: get("image"),
+          author: get("author"),
+          description: description,
+          body: body
+        };
+      })
+    );
+
+    const news = posts.filter(p => p && p.category === "हरिद्वार")
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    box.replaceChildren();
+
+    if (!news.length) {
+      box.textContent = "अभी कोई हरिद्वार समाचार प्रकाशित नहीं है।";
+      return;
+    }
+
+    news.forEach(p => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      if (p.image) {
+        const img = document.createElement("img");
+        img.src = p.image;
+        img.alt = p.title;
+        img.style.width = "100%";
+        img.style.height = "170px";
+        img.style.objectFit = "cover";
+        card.appendChild(img);
+      }
+
+      const h = document.createElement("h3");
+      h.textContent = p.title;
+      card.appendChild(h);
+
+      const desc = document.createElement("p");
+      desc.textContent = p.description;
+      card.appendChild(desc);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = [p.date, p.author].filter(Boolean).join(" • ");
+      card.appendChild(meta);
+
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "पूरी खबर पढ़ें";
+      const story = document.createElement("p");
+      story.textContent = p.body;
+      details.append(summary, story);
+      card.appendChild(details);
+
+      box.appendChild(card);
+    });
+  } catch (error) {
+    box.textContent = "समाचार लोड नहीं हो पाए। कृपया बाद में Refresh करें।";
+  }
+})();
+</script>
+</body>
+</html>
