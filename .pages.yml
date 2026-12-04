@@ -1,0 +1,32 @@
+media:
+  input: uploads
+  output: /uploads
+
+content:
+  - name: posts
+    label: समाचार
+    type: collection
+    path: content/posts
+    fields:
+      - name: title
+        label: समाचार शीर्षक
+        type: string
+        required: true
+      - name: date
+        label: तारीख
+        type: date
+      - name: category
+        label: श्रेणी
+        type: string
+      - name: description
+        label: संक्षिप्त विवरण
+        type: text
+      - name: image
+        label: समाचार फोटो
+        type: image
+      - name: author
+        label: लेखक
+        type: string
+      - name: body
+        label: पूरी खबर
+        type: rich-text
