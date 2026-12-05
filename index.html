@@ -81,7 +81,11 @@ footer{background:#171717;color:#fff;padding:26px 0;margin-top:25px}footer p{col
         if (d) description = d[1].split(/\r?\n/).map(x => x.trim()).filter(Boolean).join(" ");
 
         return {
-          title: get("title"),
+  id: f.name.replace(".md", ""),
+  title: get("title"),
+  
+
+    
           date: get("date"),
           category: get("category"),
           image: get("image"),
