@@ -96,7 +96,7 @@ footer{background:#171717;color:#fff;padding:26px 0;margin-top:25px}footer p{col
       })
     );
 
-    const news = posts.filter(p => p && p.category.trim() === "हरिद्वार खबर")
+    const news = posts.filter(p => p && p.["हरिद्वार खबर", "हरिद्वार"].includes((p.category || "").trim())
       .sort((a, b) => b.date.localeCompare(a.date));
 
     box.replaceChildren();
